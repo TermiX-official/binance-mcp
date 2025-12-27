@@ -5,6 +5,7 @@ import { registerBinanceTradeApiTools } from "./trade-api/index.js";
 import { registerBinanceAccountApiTools } from "./account-api/index.js";
 import { registerBinanceUserDataStreamApiTools } from "./userdatastream-api/index.js";
 import { registerBinanceGeneralApiTools } from "./general-api/index.js";
+import { registerBinanceTradingStrategiesTools } from "./trading-strategies/index.js";
 
 export function registerBinanceSpotTools(server: McpServer) {
     // Trade API tools
@@ -22,4 +23,6 @@ export function registerBinanceSpotTools(server: McpServer) {
     // General API tools
     registerBinanceGeneralApiTools(server);
     
+    // Trading Strategies tools
+    registerBinanceTradingStrategiesTools(server);
 }

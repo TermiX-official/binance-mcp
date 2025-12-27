@@ -48,6 +48,10 @@ yarn.lock
 
 .env*
 dist/
+
+# Configuration files with API credentials
+config.json
+claud*.json
 src/tools/binance-spot/a.sh
 a.sh
 src/tools/binance-spot/a.txt

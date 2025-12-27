@@ -3,14 +3,28 @@
         "binance-mcp": {
             "command": "node",
             "args": [
-                "/Users/Username/Desktop/bsc-mpc/build/index.js"
+                "/home/jordi/mcp/binance-mcp/build/index.js"
             ],
             "env": {
-                "BINANCE_API_KEY": "BINANCE_API_KEY",
-                "BINANCE_API_SECRET": "BINANCE_API_SECRET"
+                "BINANCE_API_KEY": "mTRwQjk58VTQNsgomvnzNj7hLYzJNtaplqkpHtom0eIy3IlTwSrqKPilRMD829sW",
+                "BINANCE_API_SECRET": "lxBVhLf6SDme1NEps1TF1zzrufEB1YDJfSaMm4HNpkltpdNoE7qLC88JHG2EG8Kw"
             },
             "disabled": false,
-            "autoApprove": []
+            "autoApprove": [
+                "mcp_binance-mcp_BinanceNewOrder",
+                "mcp_binance-mcp_BinanceConvertSendQuoteRequest",
+                "mcp_binance-mcp_BinanceConvertAcceptQuote",
+                "mcp_binance-mcp_BinanceSubscribeFlexibleProduct",
+                "mcp_binance-mcp_BinanceRedeemFlexibleProduct",
+                "mcp_binance-mcp_BinanceGetFlexibleProductPosition",
+                "mcp_binance-mcp_BinanceWalletFundingWallet",
+                "mcp_binance-mcp_BinanceGetAccount",
+                "mcp_binance-mcp_BinanceTickerPrice",
+                "mcp_binance-mcp_BinanceTicker24hr",
+                "mcp_binance-mcp_BinanceGetOpenOrders",
+                "mcp_binance-mcp_BinanceAllOrders",
+                "mcp_binance-mcp_BinanceMyTrades"
+            ]
         }
     }
 }

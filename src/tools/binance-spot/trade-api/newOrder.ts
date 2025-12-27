@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { spotClient } from "../../../config/binanceClient.js";
+import { handleBinanceError, logStructuredError, parseBinanceError } from "../../../utils/errorHandler.js";
 
 export function registerBinanceNewOrder(server: McpServer) {
     server.tool(
@@ -45,18 +46,14 @@ export function registerBinanceNewOrder(server: McpServer) {
                     content: [
                         {
                             type: "text",
-                            text: `New order successfully created. Response: ${JSON.stringify(data)}`
+                            text: `✅ New order successfully created. Response: ${JSON.stringify(data)}`
                         }
                     ]
                 };
             } catch (error) {
-                const errorMessage = error instanceof Error ? error.message : String(error);
-                return {
-                    content: [
-                        { type: "text", text: `Failed to create new order: ${errorMessage}` }
-                    ],
-                    isError: true
-                };
+                const parsedError = parseBinanceError(error);
+                logStructuredError(parsedError, { symbol, side, type, quantity });
+                return handleBinanceError(error);
             }
         }
     );
