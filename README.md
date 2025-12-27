@@ -4,6 +4,8 @@
 
 Binance MCP Server is a backend service designed to interact with the Binance API. It facilitates seamless interaction with the Binance exchange, enabling users to view their portfolio, convert tokens, and execute trades with minimal market impact. The server utilizes the Model Context Protocol (MCP) framework to ensure secure, structured, and efficient transactions.
 
+⚠️ **IMPORTANT**: This server handles sensitive financial data. Please read [SECURITY.md](SECURITY.md) before use.
+
 ### Key Functionalities:
 
 - Interact with Binance exchange API for account information and trading
@@ -18,16 +20,16 @@ Binance MCP Server is a backend service designed to interact with the Binance AP
 
 - [x] **Binance API Integration**: Connect to Binance exchange for account information and trading operations
 - [x] **Portfolio Management**: View detailed portfolio composition, market value, and percentage allocation
-- [x] **Portfolio Analytics**: Optional historical value tracking to monitor performance over time
+- [x] **Portfolio Analytics**: Historical account snapshots to monitor performance over time (via BinanceAccountSnapshot)
 - [x] **Smart Token Conversion**: Convert between tokens with intelligent order execution strategies
 - [x] **Market Impact Mitigation**: Automatically use algorithmic trading for larger orders to prevent price slippage
 - [x] **Account Management**: Retrieve detailed account information, balances, and trading history
 - [x] **Market Data Access**: Access real-time order books and market data for informed trading decisions
 - [x] **Order Execution**: Place spot market orders with flexible quantity specifications
-- [ ] **Algorithmic Trading Support**: Implement Time-Weighted Average Price (TWAP) orders to minimize market impact
-- [ ] **Automated Trading**: Execute trades programmatically based on predefined strategies
-- [ ] **Secure Authentication**: Manage API keys and secure connections to Binance services
-- [ ] **Comprehensive Error Handling**: Detailed error reporting for transaction failures and API issues
+- [x] **Algorithmic Trading Support**: Implement Time-Weighted Average Price (TWAP) orders to minimize market impact
+- [x] **Automated Trading**: Execute trades programmatically based on predefined strategies (DCA, Conditional Orders, Scheduled Trades)
+- [x] **Secure Authentication**: Validate API keys, test connections, and check permissions securely
+- [x] **Comprehensive Error Handling**: Detailed error categorization, helpful messages, and structured logging
 
 ## Requirements
 
@@ -148,18 +150,22 @@ npm start  # or node index.js
 
 ## Functions
 
+### Core Binance API Functions
 
-### Binance API Functions
-
-1. **Get Binance Account Information - `binanceAccountInfo`**
+1. **Get Binance Account Information - `BinanceGetAccount`**
 
    Retrieves comprehensive information about your Binance account, including balances, trading permissions, and account status.
 
-2. **Get Binance Account Snapshot - `binanceAccountSnapshot`**
+2. **Get Binance Account Snapshot - `BinanceAccountSnapshot`**
+    ```json
+    {
+        "type": "SPOT",
+        "limit": 7
+    }
+    ```
+    Gets snapshots of your Binance account status (Spot/Margin/Futures) for the last 30 days, including BTC valuation and current BTC price.
 
-   Gets a snapshot of your Binance account status, including current BTC price information. Includes history for the last 30 days.
-
-3. **Check Binance Order Book - `binanceOrderBook`**
+3. **Check Binance Order Book - `BinanceOrderBook`**
     ```json
     {
         "symbol": "BTCUSDT"
@@ -167,19 +173,18 @@ npm start  # or node index.js
     ```
     Retrieves the current order book for a specified trading pair, showing available buy and sell orders up to 50 levels deep.
 
-4. **Place Spot Market Order - `binanceSpotPlaceOrder`**
+4. **Place Spot Market Order - `BinanceNewOrder`**
     ```json
     {
         "symbol": "BTCUSDT",
         "side": "BUY",
-        "quantity": 0.001,
-        // OR
-        "quoteOrderQty": 100
+        "type": "MARKET",
+        "quantity": 0.001
     }
     ```
-    Places a market order for immediate execution at the best available price. Use `quantity` to specify the amount of base asset or `quoteOrderQty` to specify the amount in quote currency. Suitable for small orders.
+    Places a market order for immediate execution at the best available price. Supports multiple order types (MARKET, LIMIT, STOP_LOSS, etc.). Suitable for small to medium orders.
 
-5. **Place TWAP Order - `binanceTimeWeightedAveragePriceFutureAlgo`**
+5. **Place TWAP Order - `BinanceSpotTwapNewTrade`**
     ```json
     {
         "symbol": "BTCUSDT",
@@ -189,6 +194,59 @@ npm start  # or node index.js
     }
     ```
     Places a Time-Weighted Average Price (TWAP) order that executes gradually over a specified duration to minimize market impact. Suitable for large orders that might otherwise cause significant price movements.
+
+### Automated Trading Strategies
+
+6. **Scheduled Trade - `BinanceScheduledTrade`**
+    ```json
+    {
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "quantity": 0.5,
+        "executeAt": 1735401600000,
+        "strategy": "TWAP",
+        "twapDuration": 1800
+    }
+    ```
+    Schedule a trade to be executed at a specific time with optional TWAP strategy for gradual execution.
+
+7. **Conditional Order - `BinanceConditionalOrder`**
+    ```json
+    {
+        "symbol": "BTCUSDT",
+        "side": "BUY",
+        "triggerPrice": 95000,
+        "triggerCondition": "BELOW",
+        "quantity": 0.1,
+        "orderType": "MARKET"
+    }
+    ```
+    Place a conditional order that executes when a price condition is met (similar to stop-loss or take-profit).
+
+8. **Dollar-Cost Averaging Strategy - `BinanceDCAStrategy`**
+    ```json
+    {
+        "symbol": "BTCUSDT",
+        "amountPerInterval": 100,
+        "intervalHours": 24,
+        "totalIntervals": 30
+    }
+    ```
+    Set up a DCA strategy that buys a fixed amount at regular intervals to reduce volatility impact.
+
+### Security & Authentication
+
+9. **Validate API Key - `BinanceValidateApiKey`**
+
+   Validate that your Binance API key is valid, authenticated, and working correctly.
+
+10. **Test Connection - `BinanceTestConnection`**
+
+    Test connectivity to Binance API and check server time synchronization without authentication.
+
+11. **API Key Permissions - `BinanceApiKeyPermissions`**
+
+    Get detailed information about your API key's permissions and restrictions to understand what operations are allowed.
 
 ## Model Context Protocol (MCP)
 
@@ -202,13 +260,64 @@ The **Model Context Protocol (MCP)** is an open standard designed to enhance the
 
 ## Error Handling
 
-When a transaction fails, the server returns an error message with details. Check the console logs for more debugging information. Common error scenarios include:
+The Binance MCP Server includes a comprehensive error handling system that categorizes errors, provides helpful messages, and suggests solutions. Errors are automatically parsed and categorized into the following types:
 
-- Insufficient funds in the wallet
-- Invalid recipient address
-- Network congestion or RPC issues
-- Binance API authentication errors
-- Trading limit restrictions
+### Error Categories
+
+- **AUTHENTICATION**: Invalid API key or secret, signature errors
+  - *Solution*: Verify your BINANCE_API_KEY and BINANCE_API_SECRET environment variables
+
+- **PERMISSION_DENIED**: API key lacks required permissions
+  - *Solution*: Check your API key settings on Binance and enable necessary permissions
+
+- **RATE_LIMIT**: Too many requests sent to Binance API
+  - *Solution*: Wait a few seconds and try again. The error is retryable.
+
+- **NETWORK**: Connectivity issues, timeouts, DNS resolution failures
+  - *Solution*: Check internet connection, VPN if in restricted region, firewall settings
+
+- **INVALID_PARAMETER**: Invalid or missing required parameters
+  - *Solution*: Review parameter requirements, check symbol format, quantity precision
+
+- **INSUFFICIENT_BALANCE**: Not enough funds to complete operation
+  - *Solution*: Check available balance and ensure sufficient funds (including fees)
+
+- **ORDER_FAILED**: Order rejected or could not be executed
+  - *Solution*: Check order parameters, market status, price limits
+
+- **MARKET_CLOSED**: Trading pair is closed, suspended, or under maintenance
+  - *Solution*: Check Binance announcements for market status
+
+### Error Response Format
+
+All errors include:
+- **Category**: Error type for easy identification
+- **Message**: Brief description of what went wrong
+- **Details**: Original error message from Binance
+- **Help**: Actionable suggestions to resolve the issue
+- **Retryable**: Whether the operation can be retried
+- **Code**: Error code if available
+- **Timestamp**: When the error occurred
+
+### Structured Logging
+
+Errors are logged in JSON format for easy monitoring and debugging:
+```json
+{
+  "timestamp": "2025-12-26T10:30:00.000Z",
+  "category": "INSUFFICIENT_BALANCE",
+  "code": "INSUFFICIENT_BALANCE",
+  "message": "Insufficient balance",
+  "retryable": false,
+  "context": {
+    "symbol": "BTCUSDT",
+    "side": "BUY",
+    "quantity": 1.0
+  }
+}
+```
+
+Check the console logs for detailed debugging information.
 
 
 ## License

@@ -16,6 +16,10 @@ import { registerBinanceDualInvestmentTools } from "./tools/binance-dual-investm
 import { registerBinanceMiningTools } from "./tools/binance-mining/index.js";
 import { registerBinanceVipLoanTools } from "./tools/binance-vip-loan/index.js";
 import { registerBinanceStakingTools } from "./tools/binance-staking/index.js";
+import { registerBinanceSecurityTools } from "./tools/security/index.js";
+import { registerSchedulerTools } from "./tools/scheduler/index.js";
+import { globalScheduler } from "./scheduler/scheduler.js";
+
 // Load environment variables
 dotenv.config();
 
@@ -26,6 +30,9 @@ export async function main() {
         version: "1.0.0"
     });
 
+    // Register security tools first (for validation)
+    registerBinanceSecurityTools(server);
+    
     // Register all tools
     registerBinanceSpotTools(server);
     registerBinanceAlgoTools(server);
@@ -42,6 +49,12 @@ export async function main() {
     registerBinanceMiningTools(server);
     registerBinanceVipLoanTools(server);
     registerBinanceStakingTools(server);
+    
+    // Register scheduler management tools
+    registerSchedulerTools(server);
+
+    // Start the trading scheduler
+    globalScheduler.start();
 
     const transport = new StdioServerTransport();
     await server.connect(transport);

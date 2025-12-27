@@ -66,12 +66,15 @@ BINANCE_API_SECRET=${BINANCE_API_SECRET}
 
     await fs.writeFile('.env', envContent);
     console.log(yellow('✅ .env file generated.'));
+    console.log(chalk.yellow('⚠️  WARNING: Keep .env file secure and never commit it to version control!'));
 };
 
 // Generate config object
 const generateConfig = async (BINANCE_API_KEY: string, BINANCE_API_SECRET: string,): Promise<any> => {
     const indexPath = path.resolve(__dirname, '..', 'build', 'index.js'); // one level up from cli/
 
+    // WARNING: This configuration stores API credentials in plain text
+    // Ensure these files are protected and never committed to version control
     return {
         'binance-mcp': {
             command: 'node',
@@ -121,12 +124,14 @@ const configureClaude = async (config: object): Promise<boolean> => {
     
     await fs.writeJSON(claudePath, data, { spaces: 2 });
     console.log(yellow('✅ Binance MCP configured for Claude Desktop. Please RESTART your Claude to enjoy it 🎉'));
+    console.log(chalk.yellow('⚠️  SECURITY: Claude config file contains API credentials. Protect this file!'));
     return true;
 };
 
 // Save fallback config file
 const saveFallbackConfig = async (config: object): Promise<void> => {
     await fs.writeJSON('config.json', config, { spaces: 2 });
+    console.log(chalk.yellow('⚠️  SECURITY: config.json contains API credentials. Keep it secure!'));
     console.log(yellow('📁 Saved config.json in root project folder.'));
 };
 
