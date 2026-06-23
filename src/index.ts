@@ -16,6 +16,8 @@ import { registerBinanceDualInvestmentTools } from "./tools/binance-dual-investm
 import { registerBinanceMiningTools } from "./tools/binance-mining/index.js";
 import { registerBinanceVipLoanTools } from "./tools/binance-vip-loan/index.js";
 import { registerBinanceStakingTools } from "./tools/binance-staking/index.js";
+import { registerBinanceFuturesMonitorTools } from "./tools/futures-monitor/index.js";
+import { registerBinanceFuturesExecutionTools } from "./tools/futures-execution/index.js";
 // Load environment variables
 dotenv.config();
 
@@ -42,6 +44,8 @@ export async function main() {
     registerBinanceMiningTools(server);
     registerBinanceVipLoanTools(server);
     registerBinanceStakingTools(server);
+    registerBinanceFuturesMonitorTools(server);
+    registerBinanceFuturesExecutionTools(server);
 
     const transport = new StdioServerTransport();
     await server.connect(transport);

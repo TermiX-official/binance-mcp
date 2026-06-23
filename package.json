@@ -7,8 +7,14 @@
         "binance-mcp": "./build/index.js"
     },
     "scripts": {
-        "test": "node test/testServer.js",
+        "test": "npm run build && node test/futuresScanner.test.js && node test/futuresAnalysis.test.js && node test/futuresStreamManager.test.js && node test/futuresPersistence.test.js && node test/futuresJsonStorePath.test.js && node test/futuresMonitoring.test.js && node test/futuresMonitorRunnerHelp.test.js && node test/futuresMonitorStreamSnapshots.test.js && node test/futuresAdvancedExits.test.js && node test/futuresAlerts.test.js && node test/futuresScheduler.test.js && node test/futuresSchedulerCleanupCadence.test.js && node test/futuresSchedulerStreamRefresh.test.js && node test/futuresPerformance.test.js && node test/futuresPerformanceReportSchedule.test.js && node test/futuresPerformanceCli.test.js && node test/futuresProcessManagerConfig.test.js && node test/futuresOpsStatus.test.js && node test/futuresOpsStatusPidFiles.test.js && node test/futuresRisk.test.js && node test/futuresExecution.test.js && node test/futuresOpenOrderMaintenance.test.js",
         "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
+        "futures:monitor": "npm run build && node build/futuresMonitorRunner.js",
+        "futures:cleanup": "npm run build && node build/futuresOpenOrderCleanupRunner.js",
+        "futures:report": "npm run build && node build/futuresPaperPerformanceReportRunner.js",
+        "futures:performance": "npm run build && node build/futuresPaperPerformanceCli.js",
+        "futures:ops": "npm run build && node ./scripts/futuresOps.cjs start",
+        "futures:ops:status": "node ./scripts/futuresOps.cjs status",
         "init": "node ./build/init.js",
         "init:build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\" && node ./build/init.js",
         "publish:auto": "node scripts/publish.cjs"
@@ -54,12 +60,14 @@
         "@types/fs-extra": "^11.0.4",
         "@types/node": "^22.10.0",
         "@types/prompts": "^2.4.9",
+        "pm2": "^7.0.1",
         "typescript": "^5.8.2"
     },
     "dependencies": {
         "@binance/algo": "^1.0.0",
         "@binance/c2c": "^1.0.1",
         "@binance/connector": "^3.6.1",
+        "@binance/connector-typescript": "^0.3.16",
         "@binance/convert": "^1.0.1",
         "@binance/copy-trading": "^1.0.1",
         "@binance/dual-investment": "^2.0.0",
@@ -71,8 +79,8 @@
         "@binance/simple-earn": "^1.0.0",
         "@binance/spot": "^1.0.0",
         "@binance/staking": "^2.0.0",
-        "@binance/wallet": "^2.0.1",
         "@binance/vip-loan": "^2.0.0",
+        "@binance/wallet": "^2.0.1",
         "@modelcontextprotocol/sdk": "^1.8.0",
         "chalk": "^5.4.1",
         "dotenv": "^16.4.7",
